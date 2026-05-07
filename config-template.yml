@@ -1,0 +1,37 @@
+# mde extension configuration
+#
+# This file is installed at .specify/extensions/mde/mde-config.yml when the
+# extension is added. Edit it to tune the speckit.mde.sync hook's behavior.
+schemaVersion: "0.1.0"
+
+# The mde preset is expected at the Spec Kit standard location:
+#   .specify/presets/mde/
+# This path is fixed; if you need the preset elsewhere for development,
+# create a symlink at .specify/presets/mde/ pointing to your source.
+
+# Master toggle and per-file controls for the speckit.mde.sync hook.
+# sync.enabled = false disables the hook entirely. The hook continues
+# to register but exits silently on every fire, doing nothing.
+sync:
+  enabled: true
+
+  # Per-target toggles. The hook only writes to files that already exist on
+  # disk; set a target to false to skip the file even when it exists. Files
+  # that don't exist are skipped regardless of this setting (the hook never
+  # pre-emptively creates auto-load files).
+  targets:
+    "CLAUDE.md": true
+    "AGENTS.md": true
+    "GEMINI.md": true
+    ".specify/memory/constitution.md": true
+
+  # If a marker block has drifted from the canonical content (e.g. user edited
+  # it manually), refresh = true restores the canonical version on the next
+  # hook fire. Set to false to leave drifted markers alone — useful if you
+  # intentionally customize the marker block.
+  refresh_drifted: true
+
+  # Verbosity of the hook's status line. "summary" prints one line with per-file
+  # status. "silent" prints nothing. "verbose" prints per-file details plus the
+  # canonical marker contents (for debugging).
+  verbosity: "summary"

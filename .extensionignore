@@ -1,0 +1,7 @@
+# Development-only files
+.git/
+.github/
+__pycache__/
+*.pyc
+dist/
+tests/
