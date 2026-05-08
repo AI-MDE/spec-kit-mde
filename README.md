@@ -64,12 +64,14 @@ The mde preset must be installed in the consuming project at:
 
 The preset is not bundled with this extension. Install it separately before using these commands.
 
-## Install locally
+## Install
 
-From a Spec Kit project that has the mde preset installed:
+
 
 ```bash
-specify extension add --dev /path/to/mde_extension
+specify preset add mde --from https://github.com/AI-MDE/spec-kit-preset-mde/archive/refs/tags/v0.5.1.zip
+specify extension add mde --from https://github.com/AI-MDE/spec-kit-mde/archive/refs/tags/v0.5.1.zip
+
 ```
 
 Then invoke from your AI coding tool:
