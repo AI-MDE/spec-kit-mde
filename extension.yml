@@ -3,7 +3,7 @@ schema_version: "1.0"
 extension:
   id: "mde"
   name: "MDE"
-  version: "0.3.2"
+  version: "0.5.0"
   description: "Spec Kit slash-command wrapper that exposes the mde preset's setup, next, and status commands, plus a self-healing hook that wires the preset into the project's auto-load files and constitution. Behavior lives in the preset; this extension is delegation and wiring only."
   author: "Ralph Hanna"
   license: "MIT"
@@ -14,7 +14,7 @@ requires:
   # The preset is not bundled with this extension; install it separately.
   preset:
     id: "mde"
-    version: ">=0.4.0"
+    version: ">=0.5.0"
     path: ".specify/presets/mde"
 
 provides:
