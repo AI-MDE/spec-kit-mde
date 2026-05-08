@@ -35,3 +35,28 @@ sync:
   # status. "silent" prints nothing. "verbose" prints per-file details plus the
   # canonical marker contents (for debugging).
   verbosity: "summary"
+
+# Session log bootstrap. Constitution Principle IX (Session Accountability)
+# requires every material interaction to be logged at logs/<YYYY-MM-DD>.md
+# (and, when spec-bound, mirrored to specs/NNN-*/session-log.md). The sync
+# hook ensures these files exist before the parent command runs so logging
+# never fails for "file missing" reasons.
+logging:
+  enabled: true
+
+  # Directory for the chronological central log (relative to project root).
+  # The principle fixes the layout at logs/<YYYY-MM-DD>.md; change only if
+  # the project has a documented reason to relocate it.
+  central_log_dir: "logs"
+
+  # When true, sync appends a one-line entry to today's central log on every
+  # fire, recording that the hook ran. Set to false if hook entries feel like
+  # noise — the parent command still writes its own user/AI entries.
+  log_hook_fires: true
+
+  # When true, sync also ensures specs/NNN-*/session-log.md exists and mirrors
+  # the hook-fire entry, but only when an active spec is unambiguously
+  # resolvable (current branch matches a specs/NNN-* folder, or exactly one
+  # in-flight spec exists). When false or unresolved, the central log still
+  # gets the entry; the parent command handles per-spec mirroring.
+  mirror_to_active_spec: true

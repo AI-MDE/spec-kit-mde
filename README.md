@@ -31,10 +31,11 @@ The `speckit.mde.sync` hook runs in two paths:
 - **Before every upstream Spec Kit command** (`before_specify`, `before_clarify`, `before_plan`, `before_tasks`, `before_analyze`, `before_checklist`, `before_implement`, `before_constitution`) via Spec Kit's hook protocol.
 - **At the start of every wrapper command** (`/speckit.mde.setup`, `/speckit.mde.next`, `/speckit.mde.status`) — each wrapper invokes sync as its first step before delegating to the preset.
 
-On each fire, sync does two things:
+On each fire, sync does three things:
 
 1. **Heals durable wiring.** Checks each AI auto-load file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`) and the constitution (`.specify/memory/constitution.md`) for a bounded marker block (`<!-- mde-preset:start -->` / `<!-- mde-preset:end -->`). For each file that exists: if the marker is missing or has drifted, re-injects it. Files that don't exist are skipped. Cost: four small file reads plus an occasional write.
-2. **Primes the current context.** Reads the preset entry points (`RULES.md`, `IMPACT_ANALYSIS.md`, `QUESTION_POLICY.md`, `RESOLUTION.md`, `PRESET_VALIDATION.md`, `constitution.md`) into the active session's context so the command running right after sync has them available — without waiting for the next session to pick up the freshly-injected markers.
+2. **Primes the current context.** On the first sync fire of a session (and on any fire that just injected or refreshed a marker), reads a slim set of preset entry points into the active session's context: `RESOLUTION.md`, the constitution addendum (when the project constitution hasn't yet absorbed it), and `constitution.md`. Subsequent fires within the same session skip the load — the files are already in conversation history. `IMPACT_ANALYSIS.md` and `QUESTION_POLICY.md` are read by the specific commands that need them, not on every hook fire. The session-local rule keeps the cached prefix stable; see [presets/mde/docs/runtime-context-loading.md](https://github.com/AI-MDE/spec-kit-preset-mde/blob/main/docs/runtime-context-loading.md) for the full caching analysis.
+3. **Bootstraps the session log.** Constitution Principle IX (Session Accountability) requires every material interaction to be logged at `logs/<YYYY-MM-DD>.md` and, when spec-bound, mirrored to `specs/NNN-*/session-log.md`. Sync ensures today's central log file exists with the canonical header and appends a one-line hook-fire entry. When the active spec is unambiguously resolvable, it also ensures the per-spec session log exists. Closes the coverage gap where logging was specified by the addendum but never actually started — even before the project's constitution has been ratified, since sync already loads the addendum directly.
 
 This is **self-healing every fire**, not a one-time bootstrap. If the user switches AI tools (Claude → Codex → Gemini) and the new tool's auto-load file lacks the marker, the next sync fire installs it. If a file is edited and the marker drifts, the next fire restores it.
 
@@ -85,7 +86,7 @@ After `specify extension add --dev ./mde_extension`, the CLI installs the extens
 
 ```yaml
 sync:
-  enabled: true                  # disable the hook entirely
+  enabled: true                  # disable the hook's marker reconciliation
   targets:                       # per-file toggles
     "CLAUDE.md": true
     "AGENTS.md": true
@@ -93,9 +94,15 @@ sync:
     ".specify/memory/constitution.md": true
   refresh_drifted: true          # restore drifted marker blocks vs leave them
   verbosity: "summary"           # silent | summary | verbose
+
+logging:
+  enabled: true                  # disable session-log bootstrap
+  central_log_dir: "logs"        # where logs/<YYYY-MM-DD>.md lives
+  log_hook_fires: true           # append a hook-fire row on each invocation
+  mirror_to_active_spec: true    # mirror to specs/NNN-*/session-log.md when resolvable
 ```
 
-If the config is missing, defaults take effect (everything enabled, summary verbosity). Set `sync.enabled: false` to opt out of auto-wiring entirely; the hook still registers but exits silently every fire.
+If the config is missing, defaults take effect (everything enabled, summary verbosity). The two blocks are independent: `sync.enabled: false` opts out of marker reconciliation; `logging.enabled: false` opts out of session-log bootstrap. Either can be off without affecting the other.
 
 The preset path is fixed at `.specify/presets/mde/` by Spec Kit convention. For development, use a symlink at that location pointing to your source.
 
