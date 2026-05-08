@@ -14,7 +14,7 @@ requires:
   # The preset is not bundled with this extension; install it separately.
   preset:
     id: "mde"
-    version: ">=0.5.0"
+    version: ">=0.5.1"
     path: ".specify/presets/mde"
 
 provides:
